@@ -44,7 +44,7 @@ def make_principled_mat(name, base_color, roughness=0.8, metallic=0.0):
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
         if "Base Color" in bsdf.inputs:
-            bsdf.inputs["Base Color"].default_value = base_color
+            bsdf.inputs["Base Color"].default_value = tuple(base_color)[:4] + (1.0,)*(4-len(base_color))
         if "Roughness" in bsdf.inputs:
             bsdf.inputs["Roughness"].default_value = roughness
         if "Metallic" in bsdf.inputs:

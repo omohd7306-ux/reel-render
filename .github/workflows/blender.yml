@@ -32,6 +32,6 @@ jobs:
         run: |
           N=${{ inputs.frames }}; C=${{ inputs.chunks }}; I=${{ matrix.i }}
           S=$(( N*I/C )); E=$(( N*(I+1)/C ))
-          ./blender-bin/blender -b --python blender/${{ inputs.script }} -- $S $E $PWD/out
+          ./blender-bin/blender -b --python-exit-code 1 --python blender/${{ inputs.script }} -- $S $E $PWD/out
       - uses: actions/upload-artifact@v4
         with: {name: "chunk-${{ matrix.i }}", path: out, retention-days: 2}
