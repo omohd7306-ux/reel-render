@@ -1,0 +1,35 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      frames: {description: total frames, required: true, default: "300"}
+      chunks: {description: parallel jobs, required: true, default: "8"}
+      fps: {description: fps, required: true, default: "30"}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      idx: ${{ steps.m.outputs.idx }}
+    steps:
+      - id: m
+        run: python3 -c "import json;print('idx='+json.dumps(list(range(int('${{ inputs.chunks }}')))))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(needs.plan.outputs.idx) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: render chunk
+        env: {FPS: "${{ inputs.fps }}"}
+        run: |
+          N=${{ inputs.frames }}; C=${{ inputs.chunks }}; I=${{ matrix.i }}
+          S=$(( N*I/C )); E=$(( N*(I+1)/C ))
+          echo "frames $S-$E"
+          node render.mjs out $S $E
+      - uses: actions/upload-artifact@v4
+        with: {name: "chunk-${{ matrix.i }}", path: out, retention-days: 2}
