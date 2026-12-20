@@ -28,7 +28,7 @@ box((0, 5.6, 0.08), (2.4, 0.9, 0.16), stone, 0.02, 'step')
 for side in (-1, 1):
     for i, y in enumerate((-4, -1, 2)):
         pillar((side*3.2, y), h=3.6, r=0.24, mat=plaster)
-        if i < 2: arch((side*3.2, y+1.5, 3.4), span=3.0, thick=0.3, depth=0.5, mat=plaster)
+        if i < 2: arch((side*3.2, y+1.5, 3.4), span=3.0, thick=0.3, depth=0.5, mat=plaster, along_y=True)
     box((side*3.2, -1, 3.95), (0.7, 9.0, 0.5), plaster, 0.02)
     box((side*5.0, 0, 2.2), (0.4, 14, 4.4), brick, 0.0)
 
@@ -45,8 +45,7 @@ spot((0, 9, 3.2), (0, 5.6, 1.4), energy=900, color=(0.55, 0.7, 1.0), angle=40, n
 point((0, -6, 2.5), 15, (0.5, 0.6, 0.9), 1.5, 'fill')
 
 parts, eyes = figure((0, 5.9, 0.16), h=1.85)
-fog((16, 24, 6), (0, 0, 3), density=0.03, color=(0.6, 0.7, 0.85))
-ground_mist(z=0.12, size=18, strength=0.15)
+ground_mist(z=0.12, size=18, strength=0.3)
 
 cam = camera((0.3, -9.5, 1.55), (0, 5.8, 1.6), lens=30, fstop=2.2)
 post(0.8)

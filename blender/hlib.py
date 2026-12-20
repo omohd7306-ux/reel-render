@@ -5,6 +5,9 @@ import bpy, bmesh, math, os, sys, time, urllib.request, random
 from mathutils import Vector
 
 PH = '/tmp/ph'  # Poly Haven download cache (CC0 assets, free)
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) reel-render/1.0'}
+def _get(url, timeout=30):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
 
 def args():
     a = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else ['0', '1', '/tmp/out']
@@ -42,7 +45,7 @@ def dl(url):
     if not os.path.exists(p):
         for i in range(3):
             try:
-                urllib.request.urlretrieve(url, p); break
+                open(p, 'wb').write(_get(url, 60)); break
             except Exception as e:
                 print('dl retry', url, e); time.sleep(2)
     return p
@@ -76,7 +79,7 @@ def pbr(asset='rock_wall_08', scale=2.0, tint=(1, 1, 1), rough_mul=1.0, name=Non
     mp.inputs['Scale'].default_value = (scale, scale, scale)
     nt.links.new(tc.outputs['UV'], mp.inputs['Vector'])
     import json
-    try: files = json.load(urllib.request.urlopen(f'https://api.polyhaven.com/files/{asset}', timeout=20))
+    try: files = json.loads(_get(f'https://api.polyhaven.com/files/{asset}'))
     except Exception as e: print('ph api fail', e); files = {}
     keys = {'diff': 'Diffuse', 'rough': 'Rough', 'nor_gl': 'nor_gl'}
     def tex(sfx, non_color):
@@ -131,10 +134,10 @@ def pillar(loc, h=4.0, r=0.28, mat=None):
     box((loc[0], loc[1], 0.15), (r*2.6, r*2.6, 0.3), mat); box((loc[0], loc[1], h-0.12), (r*2.6, r*2.6, 0.24), mat)
     return o
 
-def arch(center, span=2.4, thick=0.35, depth=0.5, mat=None):
-    """Mughal-style half-round arch in the XZ plane at center (x, y, spring height z)."""
+def arch(center, span=2.4, thick=0.35, depth=0.5, mat=None, along_y=False):
+    """Half-round arch. Default spans along X (a doorway in a wall facing the camera); along_y=True for a colonnade running away from camera."""
     bpy.ops.mesh.primitive_torus_add(major_radius=span/2, minor_radius=thick/2, major_segments=32, minor_segments=8,
-                                     location=center, rotation=(math.pi/2, 0, 0))
+                                     location=center, rotation=(math.pi/2, 0, math.pi/2 if along_y else 0))
     o = bpy.context.object
     bm = bmesh.new(); bm.from_mesh(o.data)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.01], context='VERTS')  # local y -> world z after rotation
@@ -143,7 +146,7 @@ def arch(center, span=2.4, thick=0.35, depth=0.5, mat=None):
     return _finish(o, mat, 0.0)
 
 def fog(size=(30, 30, 6), center=(0, 0, 3), density=0.035, color=(0.55, 0.65, 0.8)):
-    """Volumetric fog box: makes light beams and silhouettes read. Keep density 0.02-0.06."""
+    """Volumetric fog box. VERY SLOW on CPU (about 6x render time). Only for 1-2 hero shots; default to ground_mist()."""
     bpy.ops.mesh.primitive_cube_add(size=1, location=center); o = bpy.context.object; o.scale = size; o.name = 'fog'
     m = bpy.data.materials.new('fog'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial'); v = nt.nodes.new('ShaderNodeVolumePrincipled')
