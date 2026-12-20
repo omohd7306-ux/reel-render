@@ -4,7 +4,17 @@ argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 start, end, out = int(argv[0]), int(argv[1]), argv[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-sc.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE'
+import os, time
+# Fast CPU path: Cycles with few samples + AI denoise (GitHub runners have no GPU)
+sc.render.engine = 'CYCLES'
+sc.cycles.device = 'CPU'
+sc.cycles.samples = int(os.environ.get('SAMPLES', '16'))
+sc.cycles.use_adaptive_sampling = True
+sc.cycles.use_denoising = True
+sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+sc.cycles.max_bounces = 4
+sc.render.use_persistent_data = True
+sc.render.threads_mode = 'AUTO'
 sc.render.resolution_x, sc.render.resolution_y = 720, 1280
 sc.render.fps = 30
 sc.render.image_settings.file_format = 'JPEG'
@@ -19,5 +29,5 @@ for f in range(start, end):
     sc.frame_set(f)
     ghost.location.z = 1.6 + 0.4 * math.sin(f / 8)
     sc.render.filepath = f"{out}/f{f:05d}.jpg"
-    bpy.ops.render.render(write_still=True)
+    t=time.time(); bpy.ops.render.render(write_still=True); print('frame',f,round(time.time()-t,2),'s', flush=True)
 print("blender chunk done", start, end)
