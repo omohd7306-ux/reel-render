@@ -265,11 +265,33 @@ def post(glow=0.7):
     except Exception as e:
         print('glare skipped', e); nt.links.new(rl.outputs['Image'], comp.inputs['Image'])
 
-def render(start, end, out, update):
+def render(start, end, out, update, frame_map=None):
     sc = bpy.context.scene
-    for f in range(start, end):
+    fl = [frame_map[i] for i in range(start, end) if i < len(frame_map)] if frame_map else range(start, end)
+    for f in fl:
         sc.frame_set(f); update(f)
         sc.render.filepath = f"{out}/f{f:05d}.jpg"
         t = time.time(); bpy.ops.render.render(write_still=True)
         print('frame', f, round(time.time()-t, 2), 's', flush=True)
     print('chunk done', start, end)
+
+def model(asset, loc=(0, 0, 0), rot_z=0.0, scale=1.0, res='1k'):
+    """Import a real CC0 Poly Haven glTF model (e.g. Rockingchair_01, vintage_oil_lamp, ornate_mirror_01,
+    WoodenTable_01, wooden_bookshelf_worn, vintage_suitcase, brass_diya_lantern, old_bed_frame). Returns a parent empty."""
+    import json
+    files = json.loads(_get(f'https://api.polyhaven.com/files/{asset}'))
+    g = files['gltf'][res]['gltf']
+    d = os.path.join(PH, 'm_' + asset); os.makedirs(d, exist_ok=True)
+    gp = os.path.join(d, g['url'].split('/')[-1])
+    if not os.path.exists(gp): open(gp, 'wb').write(_get(g['url'], 60))
+    for rel, inf in g.get('include', {}).items():
+        p = os.path.join(d, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+        if not os.path.exists(p): open(p, 'wb').write(_get(inf['url'], 60))
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=gp)
+    new = [o for o in bpy.data.objects if o not in before]
+    e = bpy.data.objects.new(asset, None); bpy.context.scene.collection.objects.link(e)
+    for o in new:
+        if o.parent is None: o.parent = e
+    e.location = loc; e.rotation_euler[2] = rot_z; e.scale = (scale, scale, scale)
+    return e
