@@ -139,8 +139,10 @@ def arch(center, span=2.4, thick=0.35, depth=0.5, mat=None, along_y=False):
     bpy.ops.mesh.primitive_torus_add(major_radius=span/2, minor_radius=thick/2, major_segments=32, minor_segments=8,
                                      location=center, rotation=(math.pi/2, 0, math.pi/2 if along_y else 0))
     o = bpy.context.object
+    bpy.context.view_layer.update()
     bm = bmesh.new(); bm.from_mesh(o.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.01], context='VERTS')  # local y -> world z after rotation
+    mw = o.matrix_world
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if (mw @ v.co).z < center[2] - 0.01], context='VERTS')
     bm.to_mesh(o.data); bm.free()
     o.scale = (1, 1, depth/thick)
     return _finish(o, mat, 0.0)
