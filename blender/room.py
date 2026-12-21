@@ -29,7 +29,7 @@ chair = model('Rockingchair_01', (0.2, 1.1, 0), rot_z=math.radians(-20))
 model('WoodenTable_01', (1.5, 0.5, 0), rot_z=math.radians(8))
 model('vintage_oil_lamp', (1.0, 0.45, 0.55))
 model('wooden_bookshelf_worn', (1.9, 2.7, 0))
-model('ornate_mirror_01', (-0.9, 2.97, 0.95))
+model('ornate_mirror_01', (-0.9, 2.97, 0.95), scale=1.5)
 model('vintage_suitcase', (-2.0, 2.3, 0), rot_z=math.radians(15))
 model('brass_diya_lantern', (-0.8, 0.4, 0))
 
@@ -53,7 +53,7 @@ for i in range(45):
 # eyes in the mirror
 eye_mat = flat((1, 1, 1), 0.3, emit=(0.8, 0.95, 1.0), strength=0, name='eyes')
 for dx in (-0.045, 0.045):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.014, location=(-0.9+dx, 2.93, 1.38)); bpy.context.object.data.materials.append(eye_mat)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.014, location=(-0.9+dx, 2.91, 1.05)); bpy.context.object.data.materials.append(eye_mat)
 
 sc.view_settings.exposure = 1.2
 cam = camera((0.5, -3.4, 1.35), (0.15, 1.2, 0.75), lens=28, fstop=2.4)
