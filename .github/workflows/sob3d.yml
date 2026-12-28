@@ -1,0 +1,61 @@
+name: sob3d
+on:
+  workflow_dispatch:
+    inputs:
+      jobs: {description: parallel jobs, required: true, default: "20"}
+      fps: {required: true, default: "30"}
+      scale: {description: "output scale (2 = 3840x2160)", required: true, default: "2"}
+      rs: {description: "scene render scale vs output", required: true, default: "1.0"}
+      crf: {required: true, default: "16"}
+      chunk: {description: frames per chunk, required: true, default: "300"}
+      only: {description: "test: 'F0-F1' renders just that range in job 0", required: false, default: ""}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {idx: "${{ steps.m.outputs.idx }}"}
+    steps:
+      - id: m
+        run: python3 -c "import json;n=int('${{ inputs.jobs }}');n=1 if '${{ inputs.only }}' else n;print('idx='+json.dumps(list(range(n))))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {i: "${{ fromJSON(needs.plan.outputs.idx) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg >/dev/null
+          pip install -q moderngl numpy pillow
+      - name: render
+        working-directory: sob3d
+        env:
+          FPS: ${{ inputs.fps }}
+          OUT_SCALE: ${{ inputs.scale }}
+          RS: ${{ inputs.rs }}
+          MSAA: "2"
+          CRF: ${{ inputs.crf }}
+          FONT_DIR: ${{ github.workspace }}/sob3d/fonts/
+          GEO_PATH: ${{ github.workspace }}/sob3d/ne110.geojson
+          EGL_PLATFORM: surfaceless
+        run: |
+          python3 -c "import moderngl;c=moderngl.create_standalone_context(backend='egl');print(c.info['GL_RENDERER'])"
+          mkdir -p out
+          if [ -n "${{ inputs.only }}" ]; then
+            R="${{ inputs.only }}"; S=${R%-*}; E=${R#*-}
+            /usr/bin/time -v python3 render3d.py seg $S $E out/test.mp4 2>&1 | grep -E "DONE|Elapsed|Maximum resident"
+          else
+            N=$(python3 -c "import json,math;print(math.ceil(json.load(open('timeline.json'))['total']*${{ inputs.fps }}))")
+            CH=${{ inputs.chunk }}; J=${{ inputs.jobs }}; I=${{ matrix.i }}
+            K=0
+            for ((f=0; f<N; f+=CH)); do
+              if [ $((K % J)) -eq $I ]; then
+                e=$((f+CH)); [ $e -gt $N ] && e=$N
+                python3 render3d.py seg $f $e out/c$(printf %03d $K).mp4 | tail -1
+              fi
+              K=$((K+1))
+            done
+          fi
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: "sob3d-${{ matrix.i }}", path: sob3d/out, retention-days: 1, compression-level: 0}
