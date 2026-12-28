@@ -35,8 +35,8 @@ jobs:
           RS: ${{ inputs.rs }}
           MSAA: "2"
           CRF: ${{ inputs.crf }}
-          MAXRATE: 45M
-          BUFSIZE: 90M
+          MAXRATE: 31M
+          BUFSIZE: 62M
           FONT_DIR: ${{ github.workspace }}/sob3d/fonts/
           GEO_PATH: ${{ github.workspace }}/sob3d/ne110.geojson
           EGL_PLATFORM: surfaceless
@@ -61,3 +61,36 @@ jobs:
           ls -la out
       - uses: actions/upload-artifact@v4
         with: {name: "sob3d-${{ matrix.i }}", path: sob3d/out, retention-days: 1, compression-level: 0}
+  deliver:
+    needs: render
+    if: ${{ inputs.only == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "sob3d-*", path: chunks, merge-multiple: true}
+      - name: assemble 4K master
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          N=$(python3 -c "import json,math;print(math.ceil(json.load(open('sob3d/timeline.json'))['total']*${{ inputs.fps }}))")
+          NCH=$(( (N + ${{ inputs.chunk }} - 1) / ${{ inputs.chunk }} ))
+          HAVE=$(ls chunks/c*.mp4 | wc -l); echo "chunks $HAVE / $NCH"
+          [ "$HAVE" -eq "$NCH" ] || exit 1
+          for f in chunks/c*.mp4; do echo "file '$PWD/$f'"; done > list.txt
+          mkdir master
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -i sob3d/mix.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart master/Sobhraj_Tihar_Full_3D_4K.mp4
+          ls -la master
+      - uses: actions/upload-artifact@v4
+        with: {name: sob3d-master, path: master, retention-days: 1, compression-level: 0}
+      - name: send 4K to Telegram (MTProto, bot login)
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        run: |
+          pip install -q telethon cryptg
+          python3 sob3d/tg_send.py master/Sobhraj_Tihar_Full_3D_4K.mp4 "Charles Sobhraj – Tihar Jailbreak (Full, 3D, 4K). Post nahi kiya."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: tg-result, path: tg_result.json, retention-days: 1}
