@@ -9,7 +9,8 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: {i: ${{ fromJSON(inputs.idx) }}}
+      matrix:
+        i: ${{ fromJSON(inputs.idx) }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q gradio_client
