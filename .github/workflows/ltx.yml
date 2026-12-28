@@ -1,0 +1,19 @@
+name: ltx2t
+on:
+  workflow_dispatch:
+    inputs:
+      idx: {default: '[0,1,2,3,4,5,6,7,8,9,10,11]'}
+jobs:
+  vid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(inputs.idx) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q gradio_client
+      - run: python vid/gen_ltx.py ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "x-${{ matrix.i }}", path: out, retention-days: 2, if-no-files-found: ignore}
