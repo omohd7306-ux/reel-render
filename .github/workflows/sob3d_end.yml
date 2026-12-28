@@ -1,0 +1,35 @@
+name: sob3d-end
+on:
+  workflow_dispatch:
+    inputs:
+      msg: {description: "Telegram message id of the 4K master", required: true, default: "256"}
+      size: {description: "expected byte size of that file", required: true, default: "1872140510"}
+jobs:
+  endcard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q telethon cryptg
+      - name: fetch master, add end card, send to Telegram
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        run: |
+          python3 sob3d/tg_fetch.py ${{ inputs.msg }} master.mp4
+          S=$(stat -c %s master.mp4); echo "size $S"; [ "$S" -eq "${{ inputs.size }}" ] || { echo "size mismatch"; exit 1; }
+          printf "file '%s'\nfile '%s'\n" "$PWD/master.mp4" "$PWD/sob3d/endcard_raaz_4k.mp4" > list.txt
+          mkdir out
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart out/Sobhraj_Tihar_Full_3D_4K.mp4
+          rm master.mp4
+          ffprobe -v error -show_entries format=duration,size -of compact out/Sobhraj_Tihar_Full_3D_4K.mp4
+          ffmpeg -v error -ss 440 -i out/Sobhraj_Tihar_Full_3D_4K.mp4 -f null - && echo "tail decode ok"
+          python3 sob3d/tg_send.py out/Sobhraj_Tihar_Full_3D_4K.mp4 "Charles Sobhraj – Tihar Jailbreak (Full, 3D, 4K) + like/subscribe ending. Post nahi kiya."
+          python3 -c "import json,sys;r=json.load(open('tg_result.json'));sys.exit(0 if r.get('ok') else 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: tg-result, path: tg_result.json, retention-days: 1}
