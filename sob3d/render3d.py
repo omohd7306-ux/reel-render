@@ -157,7 +157,7 @@ if __name__ == '__main__':
         f0, f1, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
         crf = os.environ.get('CRF', '22')
         p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OUT_W}x{OUT_H}', '-r', str(FPS), '-i', '-',
-                              '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'veryfast'), '-crf', crf, '-threads', os.environ.get('X264_THREADS', '0'), '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+                              '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'veryfast'), '-crf', crf, '-threads', os.environ.get('X264_THREADS', '0')] + (['-maxrate', os.environ['MAXRATE'], '-bufsize', os.environ.get('BUFSIZE', '90M')] if os.environ.get('MAXRATE') else []) + ['-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
         t0 = time.time()
         for fi in range(f0, f1):
             p.stdin.write(frame(fi / FPS, fi).tobytes())

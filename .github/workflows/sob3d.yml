@@ -6,7 +6,7 @@ on:
       fps: {required: true, default: "30"}
       scale: {description: "output scale (2 = 3840x2160)", required: true, default: "2"}
       rs: {description: "scene render scale vs output", required: true, default: "1.0"}
-      crf: {required: true, default: "16"}
+      crf: {required: true, default: "18"}
       chunk: {description: frames per chunk, required: true, default: "300"}
       only: {description: "test: 'F0-F1' renders just that range in job 0", required: false, default: ""}
 jobs:
@@ -35,6 +35,8 @@ jobs:
           RS: ${{ inputs.rs }}
           MSAA: "2"
           CRF: ${{ inputs.crf }}
+          MAXRATE: 45M
+          BUFSIZE: 90M
           FONT_DIR: ${{ github.workspace }}/sob3d/fonts/
           GEO_PATH: ${{ github.workspace }}/sob3d/ne110.geojson
           EGL_PLATFORM: surfaceless
