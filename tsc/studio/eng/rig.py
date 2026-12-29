@@ -339,6 +339,8 @@ def person(c,pr,look,x,y,h,z=0,t=0,feet=None,ph=0,w=0,expr='calm',talk=0,arms=No
         elif ht=='top':
             crown(.16,.52,.185,.20,'#23262f','#7a2430');disc(.15,.30,'#23262f') if ty<.0 else None
             p0=skia.Paint(Color=INK,AntiAlias=True);k.path([(-.31*S,.175*S),(-.16*S,.135*S),(0,.12*S),(.16*S,.135*S),(.31*S,.175*S),(.17*S,.165*S),(0,.155*S),(-.17*S,.165*S)],'#23262f',.024*S)
+        elif ht=='toque':
+            crown(.15,.40,.175,.16,'#ffffff','#e8e8e8');[k.oval(q*S,.47*S,.11*S,.09*S,'#ffffff',.022*S) for q in(-.10,0,.10)]
         elif ht=='bowler':
             p=k.path([(-.20*S,.14*S),(-.195*S,.24*S),(-.10*S,.335*S),(.10*S,.335*S),(.195*S,.24*S),(.20*S,.14*S)],K.get('hc','#5a3a28'),.026*S);k.shade(p,.06*S,0,40);c.save();c.clipPath(p,True);k.line([(-.21*S,.175*S),(0,.15*S),(.21*S,.175*S)],.05*S,'#2b1d18');c.restore()
             k.path([(-.30*S,.17*S),(-.16*S,.125*S),(0,.11*S),(.16*S,.125*S),(.30*S,.17*S),(.17*S,.158*S),(0,.148*S),(-.17*S,.158*S)],K.get('hc','#5a3a28'),.024*S)
