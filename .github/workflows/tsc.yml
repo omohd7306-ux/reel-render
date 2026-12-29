@@ -1,0 +1,58 @@
+name: tsc
+on:
+  workflow_dispatch:
+    inputs:
+      proj: {required: true, default: "pigeon"}
+      mode: {description: "prev | full", required: true, default: "prev"}
+      sets: {description: 'JSON list of set names', required: true, default: '["hk"]'}
+      compose: {description: "1 = after full keys, compose + encode the MP4", required: true, default: "0"}
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {fail-fast: false, matrix: {set: "${{ fromJSON(inputs.sets) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: tsc}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1 ffmpeg >/dev/null
+          pip install -q "bpy==4.5.*" numpy scipy numba opencv-python-headless OpenEXR skia-python pillow soundfile
+          python -c "import bpy;print(bpy.app.version_string)"
+      - name: render
+        working-directory: tsc/studio/${{ inputs.proj }}
+        run: |
+          mkdir -p keys prev
+          python world.py ${{ matrix.set }} ${{ inputs.mode }} 2>&1 | grep -E "BUILD|DONE|Error|error|Traceback" | tail -80
+          ls prev keys | head -5; ls keys | wc -l
+      - uses: actions/upload-artifact@v4
+        with: {name: "w-${{ matrix.set }}", path: "tsc/studio/${{ inputs.proj }}/${{ inputs.mode == 'full' && 'keys' || 'prev' }}", retention-days: 3}
+  compose:
+    needs: world
+    if: ${{ inputs.compose == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: tsc}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 ffmpeg >/dev/null
+          pip install -q numpy scipy numba opencv-python-headless OpenEXR skia-python pillow soundfile
+      - uses: actions/download-artifact@v4
+        with: {pattern: "w-*", path: "tsc/studio/${{ inputs.proj }}/keys", merge-multiple: true}
+      - name: compose
+        working-directory: tsc/studio/${{ inputs.proj }}
+        run: |
+          ls keys | wc -l; mkdir -p seg
+          for j in 1 2 3 4; do python ../eng/auto.py > a$j.log 2>&1 & sleep 20; done; wait
+          tail -3 a*.log
+          cd .. && python scripts/render.py ${{ inputs.proj }} out/${{ inputs.proj }}.mp4
+          cp ${{ inputs.proj }}/sheet*.jpg out/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "final", path: "tsc/studio/out", retention-days: 5}
