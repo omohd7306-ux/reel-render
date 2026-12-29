@@ -50,7 +50,7 @@ jobs:
         run: |
           ls keys | wc -l; mkdir -p seg
           for j in 1 2 3 4; do python ../eng/auto.py > a$j.log 2>&1 & sleep 20; done; wait
-          tail -3 a*.log
+          for f in a*.log; do tail -n 4 $f || true; done
           cd .. && python scripts/render.py ${{ inputs.proj }} out/${{ inputs.proj }}.mp4
           cp ${{ inputs.proj }}/sheet*.jpg out/ || true
       - uses: actions/upload-artifact@v4

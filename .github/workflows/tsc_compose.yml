@@ -1,0 +1,38 @@
+name: tsc-compose
+on:
+  workflow_dispatch:
+    inputs:
+      proj: {required: true, default: "pigeon"}
+      from_run: {description: "run id whose w-* key artifacts to use", required: true}
+permissions: {actions: read, contents: read}
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: tsc}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 ffmpeg >/dev/null
+          pip install -q numpy scipy numba opencv-python-headless OpenEXR skia-python pillow soundfile
+      - uses: actions/download-artifact@v4
+        with: {pattern: "w-*", path: "tsc/studio/${{ inputs.proj }}/keys", merge-multiple: true, run-id: "${{ inputs.from_run }}", github-token: "${{ secrets.GITHUB_TOKEN }}"}
+      - name: compose
+        working-directory: tsc/studio/${{ inputs.proj }}
+        run: |
+          ls keys | wc -l; mkdir -p seg ../out
+          for j in 1 2 3 4; do python ../eng/auto.py > a$j.log 2>&1 & sleep 15; done; wait
+          for f in a*.log; do tail -n 4 $f || true; done
+          ls seg
+          cd .. && python scripts/render.py ${{ inputs.proj }} out/${{ inputs.proj }}.mp4 || true
+          cp ${{ inputs.proj }}/sheet*.jpg out/ || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "final", path: "tsc/studio/out", retention-days: 5}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "segs", path: "tsc/studio/${{ inputs.proj }}/seg", retention-days: 3}
