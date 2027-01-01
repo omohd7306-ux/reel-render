@@ -1,0 +1,342 @@
+[
+[
+"R",
+"रुको पापा, रास्ता है। पर पहले समझो, ये नोटिस आया क्यों।",
+"Ruko Papa, raasta hai.|Par pehle samjho, ye *notice aaya kyun*"
+],
+[
+"P",
+"क्योंकि बैंक वालों को मेरी शक्ल पसंद नहीं?",
+"Kyunki bank walon ko meri *shakal* pasand nahi?"
+],
+[
+"R",
+"नहीं पापा। एल टी वी की वजह से। लोन टू वैल्यू।",
+"Nahi Papa. *LTV* ki wajah se.|Loan-to-Value"
+],
+[
+"M",
+"ये एल टी वी क्या है? कोई नया टीवी आया है क्या?",
+"Ye LTV kya hai?|Koi *naya TV* aaya hai kya?"
+],
+[
+"R",
+"मम्मी, टीवी नहीं। मान लो, एग्ज़ाम्पल के लिए, आपके कंगन एक लाख रुपये के हैं।",
+"Mummy, TV nahi. Maan lo, *EXAMPLE*:|aapke kangan *₹1 lakh* ke hain"
+],
+[
+"R",
+"बैंक ने उन पर पचासी हज़ार का लोन दिया।",
+"Bank ne un par *₹85,000* ka loan diya"
+],
+[
+"N",
+"यानी सोने की कीमत का पचासी परसेंट। यही है एल टी वी।",
+"Yaani sone ki keemat ka *85%*.|Yahi hai *LTV*"
+],
+[
+"N",
+"और आर बी आई का नियम: ढाई लाख तक के गोल्ड लोन पर, एल टी वी ज़्यादा से ज़्यादा पचासी परसेंट।",
+"RBI ka niyam: *₹2.5 lakh* tak ke gold loan par|LTV zyada se zyada *85%*"
+],
+[
+"P",
+"मतलब पूरे एक लाख नहीं दिए? पंद्रह हज़ार का डिस्काउंट बैंक ने ले लिया?",
+"Matlab poore ek lakh nahi diye?|*₹15,000 ka discount* bank ne le liya?"
+],
+[
+"M",
+"डिस्काउंट लेने का हक़ सिर्फ़ आपका है क्या?",
+"Discount lene ka haq sirf *aapka* hai kya?"
+],
+[
+"R",
+"अब आता है ट्विस्ट। सोना गिरा। एक लाख के कंगन, अब सिर्फ़ अस्सी हज़ार के।",
+"Ab aata hai *twist*. Sona gira.|₹1 lakh ke kangan, ab sirf *₹80,000* ke"
+],
+[
+"N",
+"अस्सी हज़ार का पचासी परसेंट, सिर्फ़ अड़सठ हज़ार। पर लोन? अभी भी पचासी हज़ार।",
+"₹80,000 ka 85% = sirf *₹68,000*|Par loan? Abhi bhi *₹85,000*"
+],
+[
+"M",
+"मतलब लोन, लिमिट से बड़ा हो गया?",
+"Matlab loan, *limit se bada* ho gaya?"
+],
+[
+"R",
+"हाँ मम्मी। ये जो सत्रह हज़ार का फ़र्क है ना, बैंक चाहता है कि वो अभी भरो। इसे कहते हैं मार्जिन कॉल।",
+"Haan Mummy. Ye *₹17,000* ka farak,|bank chahta hai abhi bharo.|Ise kehte hain *margin call*"
+],
+[
+"P",
+"सत्रह हज़ार?!",
+"*₹17,000?!*"
+],
+[
+"R",
+"पापा फिर गिर गए। सोने की तरह।",
+"Papa phir gir gaye.|*Sone ki tarah.*"
+],
+[
+"N",
+"पर सवाल ये है: सोना इतना गिरा क्यों? और ये मुसीबत सिर्फ़ अग्रवाल परिवार की नहीं है।",
+"Par sawaal: sona *itna gira kyun?*|Aur ye musibat sirf *Agarwal parivaar* ki nahi"
+],
+[
+"N",
+"जनवरी दो हज़ार छब्बीस में, चौबीस कैरेट सोना, एक लाख इक्यासी हज़ार, दस ग्राम।",
+"Jan 2026: 24K sona|*₹1.81 lakh* / 10g"
+],
+[
+"N",
+"और चौबीस दिसंबर तक, सिर्फ़ एक लाख उनतीस हज़ार।",
+"Aur 24 Dec tak, sirf *₹1.29 lakh*"
+],
+[
+"P",
+"बावन हज़ार कम?! इतने में तो मेरी दुकान का साल भर का किराया निकल जाता!",
+"*₹52,000 kam?!*|Itne mein dukaan ka saal bhar ka *kiraaya*!"
+],
+[
+"N",
+"सी एन बी सी के मुताबिक, सोना दो हज़ार तेरह के बाद, अपनी सबसे बड़ी सालाना गिरावट की ओर है।",
+"CNBC: sona 2013 ke baad|*sabse badi saalana girawat* ki or"
+],
+[
+"R",
+"मतलब सोने का इस साल का रिपोर्ट कार्ड, दो हज़ार तेरह के बाद सबसे ख़राब।",
+"Matlab sone ka *report card*:|2013 ke baad *sabse kharab*"
+],
+[
+"P",
+"अरे, मेरे मार्क्स भी ऐसे ही आते थे। फिर भी दुकान चला रहा हूँ!",
+"Arre, mere marks bhi aise hi aate the.|Phir bhi *dukaan chala raha hoon!*"
+],
+[
+"M",
+"दुकान मैं चला रही हूँ, आप तो बस गल्ला गिनते हो।",
+"Dukaan *main* chala rahi hoon,|aap toh bas *galla* ginte ho"
+],
+[
+"N",
+"अब बड़ी तस्वीर देखो। भारत में गोल्ड लोन, सितंबर दो हज़ार छब्बीस के अंत तक, इक्कीस लाख करोड़ रुपये से ज़्यादा।",
+"Badi tasveer: India ke gold loan|Sept 2026 ke end tak *₹21 lakh crore+*"
+],
+[
+"M",
+"इक्कीस लाख करोड़? इतने ज़ीरो लिखने में तो मेरी पेन की स्याही ख़त्म हो जाए।",
+"₹21 lakh crore? Itne *zero* likhne mein|toh pen ki *syaahi* khatam ho jaaye"
+],
+[
+"N",
+"सोना गिरा, तो लेंडर्स लोगों से लोन का कुछ हिस्सा चुकाने को कह रहे हैं। मार्जिन कॉल और नीलामी के नोटिस, दोनों बढ़ रहे हैं।",
+"Lenders keh rahe hain: *thoda loan chukao*|Margin call aur *neelaami notice*, dono badh rahe"
+],
+[
+"R",
+"तो अब क्या करें? रास्ते हैं। और एक रास्ता तो ख़ुद वित्त मंत्री ने बताया है।",
+"Toh ab kya karein? Raaste hain.|Ek toh khud *Finance Minister* ne bataya"
+],
+[
+"P",
+"वित्त मंत्री? हमारे लिए?!",
+"Finance Minister? *Hamare liye?!*"
+],
+[
+"N",
+"ध्यान रहे, ये सिर्फ़ जानकारी है, सलाह नहीं। हर केस अलग होता है।",
+"Dhyaan rahe: ye sirf *jaankari* hai, salaah nahi|Har case *alag* hota hai"
+],
+[
+"R",
+"पहला: नोटिस ध्यान से पढ़ो। कितना भरना है, और आख़िरी तारीख़ क्या है।",
+"*Ek:* notice dhyaan se padho|Kitna bharna hai, *aakhri tareekh* kya hai"
+],
+[
+"P",
+"आख़िरी तारीख़ कल है। वो तो याद है। रात भर नींद नहीं आई।",
+"Aakhri tareekh *kal* hai. Woh toh yaad hai.|Raat bhar *neend nahi aayi*"
+],
+[
+"R",
+"दूसरा: लेंडर से बात करो। छुपना नहीं।",
+"*Do:* lender se *baat karo*. Chhupna nahi"
+],
+[
+"M",
+"सुन लिया? पिछली बार दूध वाले से तीन दिन छुपे थे।",
+"Sun liya? Pichhli baar *doodh wale* se|teen din chhupe the"
+],
+[
+"P",
+"वो... योगा कर रहा था। छत पर।",
+"Woh... *yoga* kar raha tha. Chhat par"
+],
+[
+"R",
+"तीसरा: थोड़ा पैसा भरके मार्जिन वापस लाओ। हमारे एग्ज़ाम्पल में, सत्रह हज़ार भरो, तो एल टी वी फिर पचासी परसेंट।",
+"*Teen:* thoda paisa bharke *margin* wapas laao|EXAMPLE: ₹17,000 bharo, LTV phir *85%*"
+],
+[
+"R",
+"चौथा: समय माँगो।",
+"*Chaar:* samay maango"
+],
+[
+"N",
+"तीस दिसंबर को, वित्त मंत्री निर्मला सीतारमण ने गोल्ड लोन कंपनियों से कहा: नीलामी से पहले ग्राहकों को रीज़नेबल टाइम दें।",
+"30 Dec: FM *Nirmala Sitharaman*:|neelaami se pehle *'reasonable time'* do"
+],
+[
+"P",
+"देखा! वित्त मंत्री भी मेरी साइड हैं!",
+"Dekha! FM bhi *meri side* hain!"
+],
+[
+"M",
+"आपकी नहीं, ग्राहकों की साइड। और वो भी सिर्फ़ टाइम, माफ़ी नहीं।",
+"Aapki nahi, *graahakon* ki side.|Aur sirf *time*, maafi nahi"
+],
+[
+"R",
+"और पाँचवा, सबसे ज़रूरी: घबराओ मत। ऑप्शन्स कम्पेयर करो।",
+"*Paanch:* ghabraao mat.|*Options compare* karo"
+],
+[
+"N",
+"और अगर समय पर कुछ ना भरा? तो लेंडर गिरवी सोना नीलाम करके अपना बकाया वसूल कर सकता है।",
+"Aur agar kuch na bhara?|Lender sona *neelaam* karke bakaya wasool kar sakta hai"
+],
+[
+"M",
+"यानी मेरे कंगन, किसी और की कलाई पर?",
+"Yaani mere kangan,|*kisi aur ki kalaai* par?"
+],
+[
+"N",
+"तो अग्रवाल परिवार ने क्या चुना? और सत्रह हज़ार आए कहाँ से?",
+"Toh Agarwals ne kya chuna?|Aur *₹17,000* aaye kahaan se?"
+],
+[
+"P",
+"पैसे? मेरे पास? बिल्कुल नहीं।",
+"Paise? Mere paas? *Bilkul nahi.*"
+],
+[
+"M",
+"रमेश जी।",
+"*Ramesh ji.*"
+],
+[
+"P",
+"हाँ... शायद दुकान के गुल्लक में थोड़े से हों।",
+"Haan... shayad dukaan ke *gullak* mein|thode se hon"
+],
+[
+"R",
+"वही गुल्लक, जिस पर आपने इमरजेंसी लिखा है, और कभी खोलते नहीं?",
+"Wahi gullak, jis par *'EMERGENCY'* likha hai,|aur kabhi kholte nahi?"
+],
+[
+"P",
+"तो इमरजेंसी अब आई है ना!",
+"Toh *emergency* ab aayi hai na!"
+],
+[
+"N",
+"गुल्लक टूटा, और निकली दुकान की साल भर की बचत।",
+"Gullak toota, aur nikli|dukaan ki *saal bhar ki bachat*"
+],
+[
+"N",
+"अगले दिन, बैंक में।",
+"*Agle din*, bank mein"
+],
+[
+"P",
+"सर, ये लीजिए पार्ट पेमेंट। सत्रह हज़ार, गिन के।",
+"Sir, ye lijiye *part payment*.|₹17,000, *gin ke*"
+],
+[
+"N",
+"पार्ट पेमेंट हुआ, मार्जिन वापस, और नीलामी टल गई।",
+"Part payment hua, *margin wapas*,|aur *neelaami tal gayi*"
+],
+[
+"M",
+"मेरे कंगन बच गए!",
+"Mere *kangan bach gaye!*"
+],
+[
+"R",
+"अभी बैंक के लॉकर में हैं, मम्मी। पूरा लोन चुकते ही घर वापस।",
+"Abhi bank ke *locker* mein hain, Mummy.|Poora loan chukte hi *ghar wapas*"
+],
+[
+"M",
+"तो तब तक आपकी चाय में चीनी बंद, रमेश जी।",
+"Toh tab tak aapki chai mein *cheeni band*,|Ramesh ji"
+],
+[
+"P",
+"ये तो नीलामी से भी बड़ी सज़ा है!",
+"Ye toh *neelaami se bhi badi* saza hai!"
+],
+[
+"R",
+"और पापा... बैंक का पेन?",
+"Aur Papa... *bank ka pen?*"
+],
+[
+"P",
+"अरे, वो तो... याद दिलाने के लिए रखा था!",
+"Arre, woh toh...|*yaad dilaane* ke liye rakha tha!"
+],
+[
+"N",
+"तो आज का हिसाब किताब, तीन लाइनों में।",
+"Toh aaj ka *Hisaab Kitaab*, 3 lines mein"
+],
+[
+"N",
+"एक: गोल्ड लोन में एल टी वी पर नज़र रखो। सोना गिरा, तो मार्जिन कॉल आ सकता है।",
+"*1.* LTV par nazar rakho:|sona gira, toh *margin call* aa sakta hai"
+],
+[
+"N",
+"दो: नोटिस आए तो पढ़ो, लेंडर से बात करो, ज़रूरत हो तो समय माँगो।",
+"*2.* Notice padho, *lender se baat* karo,|zarurat ho toh *samay maango*"
+],
+[
+"N",
+"तीन: घबराओ मत। थोड़ा चुकाकर, नीलामी रोकी जा सकती है।",
+"*3.* Ghabraao mat:|thoda chukaakar *neelaami ruk* sakti hai"
+],
+[
+"R",
+"आपके घर में भी गोल्ड लोन की कोई कहानी है? कमेंट में लिखो, कंगन।",
+"Aapke ghar mein bhi gold loan ki kahani?|Comment mein likho *'KANGAN'*"
+],
+[
+"M",
+"और सब्सक्राइब करना, वरना चप्पल तैयार है।",
+"Aur *subscribe* karna,|warna *chappal* taiyaar hai"
+],
+[
+"N",
+"अगले एपिसोड में: राजू का यू पी आई फ्रॉड।",
+"Agle episode mein: *Raju ka UPI fraud*"
+],
+[
+"R",
+"मेरा?! पर मैंने तो बस एक लिंक खोला था...",
+"Mera?! Par maine toh bas|*ek link* khola tha..."
+],
+[
+"N",
+"सिर्फ़ जानकारी के लिए, फ़ाइनेंशियल एडवाइस नहीं।",
+"Sirf jaankari ke liye, *financial advice nahi*"
+]
+]
