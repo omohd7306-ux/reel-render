@@ -23,6 +23,7 @@ jobs:
           sparse-checkout: |
             ${{ inputs.dir }}
             storytime/lib
+            storytime/assets
       - name: deps
         run: |
           pip install -q numpy pillow opencv-python-headless

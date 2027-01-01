@@ -94,8 +94,7 @@ def shotC(f0,f):  # 5.05-6.45 Papa 'ye kya ho raha hai'
     n=f-f0
     z=1.0+0.08*ease(n/6)+0.08*ease((n-12)/5)
     b=bgcam('home',500,300,1.9,n,(.3,0))
-    m=vis(1,f); m='rest' if m in ('ah','oh','eh') else m
-    c=char('P_grab2',f,f0,mouth=m,at=(640,720))
+    c=char('P_grabfix',f,f0,at=(640,720))
     c=aff(c,*fx.shiver(n//2,2.0))
     im=over(b,c)
     im=fx.sweat(im,640,120,n//2,12)
