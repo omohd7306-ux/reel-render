@@ -457,7 +457,7 @@ def ledger(f0, f, upto):
         if f >= base(j):
             k = f - base(j)
             im = place(im, text_img(a, 'anton', 56, (200,30,40)), 185, 222 + j*130, pop_scale(k))
-            ti = text_img(b, 'montb', 38, (30,30,40)); h_, w_ = ti.shape[:2]; rev = min(1, k/14)
+            ti = text_img(b, 'montb', 33, (30,30,40)); h_, w_ = ti.shape[:2]; rev = min(1, k/14)
             ti = ti.copy(); ti[:, int(w_*rev):] = 0
             im = place(im, ti, 260 + w_/2, 222 + j*130, 1.0)
     return cam(im, 640, 360, 1 + .02*ease(n/100))
@@ -502,7 +502,7 @@ def endcard(f0, f):
     im = over(im, aff(C('F_family', f, f0, amp=.004), 0, 20, 0, .92, .92, at=(640, 720)))
     im = place(im, card((("HISAAB KITAAB", 'anton', 60, (255,255,255)),), bg=(140,36,51)), 640, 86, pop_scale(n - 4), -2)
     k = fs(S[67] + 0.1)
-    im = place(im, card((("Sirf jaankari ke liye, financial advice nahi", 'montb', 28, (30,30,40)),), bg=(255,255,255)), 640, 560, pop_scale(f - k), 0)
+    im = place(im, card((("Sirf jaankari ke liye, financial advice nahi", 'montb', 28, (30,30,40)),), bg=(255,255,255)), 640, 520, pop_scale(f - k), 0)
     return im
 def gullak_push(f0, f):
     n = f - f0; z = 1.0 + 1.2*ease(n/60)
