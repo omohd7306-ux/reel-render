@@ -217,8 +217,8 @@ def talk1(f0, f, bgname, pose, line, camp=(640,360,1.0), drift=(0,0), dx=0, dy=0
     im = bg(bgname, camp[0], camp[1], 1.0, n, drift)
     c = C(pose, f, f0, line=line, dx=dx, dy=dy, s=s, change=change, amp=amp)
     im = over(im, c)
-    if extra: im = extra(im, n)
-    return cam(im, camp[0], camp[1], camp[2] + push*ease(n/48))
+    im = cam(im, camp[0], camp[1], camp[2] + push*ease(n/48))
+    return extra(im, n) if extra else im
 def talk2(f0, f, bgname, a, b, camp=(640,360,1.0), push=0.03, extra=None):
     """a,b: (pose, line, dx, s)"""
     n = f - f0; im = bg(bgname, 640, 360, 1.0)
@@ -368,10 +368,11 @@ def cricket(f0, f):   # MEME 2: awkward silence
         k = (n - 20) % 24; half = k in (0, 1, 4, 5)
         c = t.blink(c, EYES['M_hips'], width=4, skin=skin_of('M_hips'), half=half)
     im = over(im, c)
+    im = cam(im, 540, 300, 1.55 + 0.002*n)
     dots = '.' * min(3, 1 + n // 14)
-    im = place(im, card(((dots, 'anton', 60, (30,30,40)),), bg=(255,255,255)), 900, 200, pop_scale(n - 6), 0)
-    if n > 26: im = place(im, text_img('*khaamoshi*', 'pfi', 40, (80,70,110)), 900, 330, pop_scale(n - 26), -3)
-    return cam(im, 540, 300, 1.55 + 0.002*n)
+    im = place(im, card(((dots, 'anton', 60, (30,30,40)),), bg=(255,255,255)), 1040, 200, pop_scale(n - 6), 0)
+    if n > 26: im = place(im, text_img('*khaamoshi*', 'pfi', 44, (80,70,110)), 1030, 320, pop_scale(n - 26), -3)
+    return im
 def shades(f0, f):    # MEME 3: deal-with-it sunglasses on Mummy
     n = f - f0; im = bg('bank2', 500, 360, 1.0)
     im = over(im, C('M_happy', f, -99, dx=40, amp=.004))
@@ -383,9 +384,10 @@ def shades(f0, f):    # MEME 3: deal-with-it sunglasses on Mummy
     sg = to_arr(img)
     y = float(np.interp(n, [0, 22, 26], [-60, 212, 212])) + (3*math.sin(n) if n < 26 else 0)
     im = place(im, sg, 582, y, 1.0, 0)
+    im = cam(im, 560, 330, 1.2 + 0.003*n)
     if n >= 26:
-        im = place(im, card((("KANGAN: SAFE", 'anton', 64, (255,255,255)),), bg=(20,20,28)), 960, 470, pop_scale(n-26), -4)
-    return cam(im, 560, 330, 1.2 + 0.003*n)
+        im = place(im, card((("KANGAN: SAFE", 'anton', 64, (255,255,255)),), bg=(20,20,28)), 980, 500, pop_scale(n-26), -4)
+    return im
 
 def smash(f0, f):
     n = f - f0; im = bg('shop2', 640, 260, 1.5)
@@ -437,8 +439,8 @@ def bank_ok(f0, f):
     im = over(im, C(pose, f, f0 if f < swap else swap, dx=170))
     im = over(im, C('P_relief', f, f0, dx=-130))
     k1 = fs(S[52] + 0.9)
-    if f >= k1: im = place(im, card((("LTV 85% ✓", 'anton', 50, (255,255,255)),), bg=(40,130,80)), 330, 140, pop_scale(f-k1), -4)
-    if f >= swap: im = place(im, stamp_img('NEELAAMI TALI'), 640, 250, float(np.interp(f-swap, [0,2,4,6], [1.8,.92,1.04,1])), -6)
+    if f >= k1: im = place(im, card((("LTV 85% OK", 'anton', 50, (255,255,255)),), bg=(40,130,80)), 330, 140, pop_scale(f-k1), -4)
+    if f >= swap: im = place(im, stamp_img('NEELAAMI TALI'), 640, 110, float(np.interp(f-swap, [0,2,4,6], [1.8,.92,1.04,1])), -6)
     return cam(im, 640, 370, 1.02 + .03*ease(n/60))
 
 def ledger(f0, f, upto):

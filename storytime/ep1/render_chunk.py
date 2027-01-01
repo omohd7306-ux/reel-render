@@ -1,7 +1,8 @@
 # render_chunk.py START END  -> out_chunks/m_START.mp4 (1080p master crf19) + t_START.mp4 (1080p ~700k for Telegram)
 import sys, os, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
-import numpy as np
+import numpy as np, cv2
+cv2.setNumThreads(1)
 import whole
 a,b=int(sys.argv[1]),int(sys.argv[2]); os.makedirs('out_chunks',exist_ok=True)
 W,H=1280,720
