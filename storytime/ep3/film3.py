@@ -1,4 +1,4 @@
-# Hisaab Kitaab Ep2 "Raju ka UPI fraud" - storytime lavender style. frame(f) -> premult RGBA 1280x720
+# Hisaab Kitaab Ep2 "Raju ka UPI fraud" - storytime Ep1 full-colour style (v2). frame(f) -> premult RGBA 1280x720
 import os, sys, json, math
 from gfx import *            # eng: t, W, H, FPS, place, card, text_img, caption_img, pop_scale, font, to_arr
 from mouths import MOUTHS
@@ -10,7 +10,7 @@ AMP = {int(k): v for k, v in TL['AMP'].items()}; CAPS = TL['CAPS']; END = TL['EN
 FACES = json.load(open('faces.json'))
 fs = lambda x: int(round(x * FPS))
 E = lambda i: S[i] + Dd[i]
-LAV = '#E6E4EF'; LAV2 = '#B8B5CF'; LAV3 = '#7D79A3'; INK = (30, 28, 44)
+LAV = '#FFF4DE'; LAV2 = '#E2BA80'; LAV3 = '#A0683A'; INK = (30, 28, 44)
 GREEN = (46, 160, 90); RED = (214, 48, 56); GOLD = (226, 177, 60)
 
 # ---------------- art ----------------
@@ -18,16 +18,6 @@ FULL = lambda n: n.startswith('cu_') or n.startswith('F_') or n == 'S_desk' or n
 @lru_cache(maxsize=None)
 def IM(n):
     im = t.load(f'art/ag2_{n}.png', key=None if FULL(n) else '#00FF00')
-    if n == 'F_panic':   # oranges from the reference -> floor colour
-        im = im.copy()
-        for (x, y) in [(227, 653), (1172, 653)]: im = t.patch(im, x * 1280 / 1376, y * 720 / 768, 26, 26, '#E3E1EC')
-    if n == 'S_grin':    # shirt came out grey: make it the green check like the model
-        im = im.copy(); rgb = im[..., :3]; a = im[..., 3]
-        mx = rgb.max(-1); mn = rgb.min(-1); yy = np.arange(H)[:, None] * np.ones((1, W))
-        m = (yy > 430) & (a > .9) & (mx - mn < .08) & (mx > .3) & (mx < .95)
-        v = rgb.mean(-1)
-        g = np.stack([v * .55, v * .95, v * .55], -1)
-        im[..., :3] = np.where(m[..., None], g * a[..., None], rgb)
     return im
 @lru_cache(maxsize=None)
 def BGI(n): return t.load(f'art/ag2_bg_{n}.png')
@@ -35,8 +25,9 @@ def BGI(n): return t.load(f'art/ag2_bg_{n}.png')
 def skin(n):
     x, y, w, h, _ = MOUTHS[n]; im = IM(n)
     y0, y1 = int(max(0, y - h * 1.4 - 8)), int(min(H, y + h * 1.4 + 8)); x0, x1 = int(max(0, x - w * 1.2)), int(min(W, x + w * 1.2))
-    r = im[y0:y1, x0:x1]; c = r[..., :3][(r[..., 3] > .97) & (r[..., :3].min(-1) > .55)]
-    if len(c) < 20: return '#F4DCC8'
+    r = im[y0:y1, x0:x1]; rgb = r[..., :3]; ref = np.array([0xC8, 0x87, 0x5A], np.float32) / 255
+    c = rgb[(r[..., 3] > .97) & (np.abs(rgb - ref).max(-1) < .12)]
+    if len(c) < 20: return '#C8875A'
     m = np.median(c, 0); return '#%02X%02X%02X' % tuple(int(v * 255) for v in m)
 def hx(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 @lru_cache(maxsize=400)
@@ -82,7 +73,7 @@ def CH(n, f, f0, line=None, dx=0, dy=0, s=1.0, flip=False, amp=.006, blink=True,
     if blink and e and n not in ('cu_R_horror', 'cu_P_shock'):
         per = 70 + (hash(n) % 19); k = (f + hash(n) % 31) % per
         if k < 5:
-            sk = skin(n) if n in MOUTHS else '#F4DCC8'
+            sk = skin(n) if n in MOUTHS else '#C8875A'
             im = t.blink(im, [(q[0], q[1], q[2], q[3]) for q in e], width=5, skin=sk, half=k in (0, 4))
     if flip: im = im[:, ::-1]
     sx, sy = enter(f - f0); sy *= 1 + amp * np.sin(2 * np.pi * f / 46)
@@ -121,12 +112,12 @@ C_ = lru_cache(maxsize=256)(lambda lines, bg=(255, 255, 255): card(lines, bg=bg)
 def tcard(txt, size=52, fg=INK, bgc=(255, 255, 255), kind='anton'): return C_(((txt, kind, size, fg),), bgc)
 @lru_cache(maxsize=4)
 def clouds_bg():
-    img = Image.new('RGBA', (W, H), (240, 239, 246, 255)); d = ImageDraw.Draw(img)
+    img = Image.new('RGBA', (W, H), (255, 244, 222, 255)); d = ImageDraw.Draw(img)
     for (cx, cy, s) in [(200, 120, 1.0), (1050, 90, 1.2), (760, 600, .9), (140, 560, .8)]:
         for (ox, oy, r) in [(0, 0, 50), (55, -20, 62), (115, 0, 48), (60, 18, 50)]:
-            d.ellipse([cx + ox * s - r * s, cy + oy * s - r * s, cx + ox * s + r * s, cy + oy * s + r * s], fill=(255, 255, 255, 255), outline=(184, 181, 207, 255), width=4)
+            d.ellipse([cx + ox * s - r * s, cy + oy * s - r * s, cx + ox * s + r * s, cy + oy * s + r * s], fill=(255, 255, 255, 255), outline=(226, 186, 128, 255), width=4)
     return to_arr(img)
-def qmarks(im, n, pts, col=(125, 121, 163)):
+def qmarks(im, n, pts, col=(150, 108, 72)):
     for k, (x, y) in enumerate(pts):
         j = n - k * 4
         if j >= 0: im = place(im, text_img('?', 'anton', 70, col), x, y - 6 * math.sin(j * .25), pop_scale(j), 10 * math.sin(j * .2 + k))
@@ -162,7 +153,7 @@ def chappal_prop():
 
 # ---------------- phone UI ----------------
 SCR = (526, 111, 248, 491)    # screen rect in ins_phone
-def ui_base(title='Messages', col=(77, 70, 120)):
+def ui_base(title='Messages', col=(36, 92, 168)):
     img = Image.new('RGBA', (SCR[2], SCR[3]), (250, 250, 253, 255)); d = ImageDraw.Draw(img)
     d.rectangle([0, 0, SCR[2], 52], fill=col + (255,)); d.text((14, 14), title, font=font('montb', 22), fill=(255, 255, 255, 255))
     return img, d
@@ -196,7 +187,7 @@ def ui(kind, p=0):
             d.text((18, 70 + k * 80), lab, font=f_, fill=(90, 90, 100, 255)); d.rounded_rectangle([14, 92 + k * 80, SCR[2] - 14, 130 + k * 80], 8, fill=(236, 236, 242, 255)); d.text((24, 100 + k * 80), val, font=font('montb', 18), fill=(30, 30, 40, 255))
         d.rounded_rectangle([14, 420, SCR[2] - 14, 468], 10, fill=(70, 110, 200, 255)); d.text((80, 432), 'PAY ₹10', font=font('montb', 20), fill=(255, 255, 255, 255))
     elif kind == 'debit':   # p = stage 0..3
-        img, d = ui_base('Bank account', (77, 70, 120))
+        img, d = ui_base('Bank account', (36, 92, 168))
         bal = [20000, 19500, 19000, 0][p]
         d.text((18, 70), 'Balance', font=font('montb', 16), fill=(90, 90, 100, 255)); d.text((18, 92), f'₹{bal:,}', font=font('anton', 44), fill=(200, 40, 50, 255) if p == 3 else (30, 30, 40, 255))
         rows = [('₹500 DEBIT', 'SMS: nahi aaya'), ('₹500 DEBIT', 'SMS: nahi aaya'), ('₹19,000 DEBIT', 'SMS aaya!')][:p]
@@ -204,15 +195,15 @@ def ui(kind, p=0):
             y = 170 + k * 86; d.rounded_rectangle([12, y, SCR[2] - 12, y + 74], 10, fill=(255, 236, 236, 255), outline=(200, 40, 50, 255), width=2)
             d.text((24, y + 10), a, font=font('anton', 26), fill=(200, 40, 50, 255)); d.text((24, y + 44), b, font=font('montb', 15), fill=(90, 90, 100, 255))
     elif kind == 'nosms':
-        img, d = ui_base('Messages', (77, 70, 120))
+        img, d = ui_base('Messages', (36, 92, 168))
         d.text((40, 220), 'Koi naya', font=font('montb', 26), fill=(150, 150, 165, 255)); d.text((40, 254), 'SMS nahi', font=font('montb', 26), fill=(150, 150, 165, 255))
         d.ellipse([84, 320, 164, 400], outline=(150, 150, 165, 255), width=6); d.line([(84, 400), (164, 320)], fill=(200, 40, 50, 255), width=8)
     elif kind == 'sms19':
-        img, d = ui_base('Messages', (77, 70, 120))
+        img, d = ui_base('Messages', (36, 92, 168))
         d.rounded_rectangle([10, 70, SCR[2] - 10, 250], 14, fill=(255, 230, 230, 255), outline=(200, 40, 50, 255), width=4)
         d.text((22, 84), 'ALERT', font=font('montb', 18), fill=(200, 40, 50, 255)); d.text((22, 110), '₹19,000', font=font('anton', 50), fill=(200, 40, 50, 255)); d.text((22, 176), 'DEBITED from', font=font('montb', 18), fill=(30, 30, 40, 255)); d.text((22, 202), 'A/c XX4821', font=font('montb', 18), fill=(30, 30, 40, 255))
     elif kind == 'warn':
-        img, d = ui_base('UPI', (77, 70, 120)); d.rectangle([0, 52, SCR[2], SCR[3]], fill=(255, 244, 214, 255))
+        img, d = ui_base('UPI', (36, 92, 168)); d.rectangle([0, 52, SCR[2], SCR[3]], fill=(255, 244, 214, 255))
         d.polygon([(124, 90), (184, 196), (64, 196)], fill=(235, 170, 40, 255), outline=(0, 0, 0, 255)); d.text((116, 120), '!', font=font('anton', 60), fill=(0, 0, 0, 255))
         f_ = font('montb', 19)
         for k, ln in enumerate(wrap(d, 'SAVDHAAN: ye payment SCAM ho sakta hai', f_, SCR[2] - 40)): d.text((20, 220 + k * 28), ln, font=f_, fill=(30, 30, 40, 255))
@@ -223,16 +214,16 @@ def ui(kind, p=0):
         for k in range(4): d.ellipse([30 + k * 48, 180, 66 + k * 48, 216], fill=[(220, 60, 60, 255), (60, 120, 220, 255), (240, 200, 40, 255), (60, 170, 90, 255)][k], outline=(0, 0, 0, 255), width=3)
         d.text((40, 250), 'GAME AD', font=font('anton', 40), fill=(40, 90, 60, 255)); d.rounded_rectangle([130, 70, SCR[2] - 12, 108], 8, fill=(30, 30, 40, 255)); d.text((142, 78), 'SKIP AD >', font=font('montb', 16), fill=(255, 255, 255, 255))
     elif kind == 'credit':
-        img, d = ui_base('Messages', (77, 70, 120))
+        img, d = ui_base('Messages', (36, 92, 168))
         d.rounded_rectangle([10, 70, SCR[2] - 10, 250], 14, fill=(226, 246, 230, 255), outline=(46, 160, 90, 255), width=4)
         d.text((22, 84), 'BANK', font=font('montb', 18), fill=(46, 130, 80, 255)); d.text((22, 110), '₹17,000', font=font('anton', 50), fill=(46, 140, 80, 255)); d.text((22, 176), 'CREDITED', font=font('montb', 20), fill=(30, 30, 40, 255)); d.text((22, 202), 'fraud muaavza', font=font('montb', 16), fill=(60, 60, 70, 255))
     elif kind == 'dial':
-        img, d = ui_base('Phone', (77, 70, 120)); d.text((30, 90), '1930', font=font('anton', 72), fill=(30, 30, 40, 255))
+        img, d = ui_base('Phone', (36, 92, 168)); d.text((30, 90), '1930', font=font('anton', 72), fill=(30, 30, 40, 255))
         for r in range(4):
             for c in range(3): d.ellipse([28 + c * 66, 200 + r * 62, 80 + c * 66, 252 + r * 62], fill=(236, 236, 242, 255))
         d.ellipse([96, 446, 152, 486], fill=(46, 160, 90, 255))
     elif kind == 'uninstall':
-        img, d = ui_base('Settings', (77, 70, 120)); d.text((20, 80), 'Bijli_Update', font=font('montb', 22), fill=(30, 30, 40, 255))
+        img, d = ui_base('Settings', (36, 92, 168)); d.text((20, 80), 'Bijli_Update', font=font('montb', 22), fill=(30, 30, 40, 255))
         d.rounded_rectangle([20, 130, SCR[2] - 20, 180], 10, fill=(200, 40, 50, 255)); d.text((58, 142), 'UNINSTALL', font=font('montb', 20), fill=(255, 255, 255, 255))
         for k, lab in enumerate(['SMS: OFF', 'Contacts: OFF', 'Screen: OFF']): d.text((24, 220 + k * 40), lab, font=font('montb', 18), fill=(90, 90, 100, 255))
     return to_arr(img)
@@ -304,11 +295,11 @@ def title_card(f0, f):
 def chapter(f0, f):
     n = f - f0; num, title = CARDN[[k for k, v in CT.items() if fs(v) == f0][0]]
     im = clouds_bg().copy()
-    im = place(im, text_img('HISAAB KITAAB', 'montb', 26, (110, 106, 150)), 640, 120, min(1, pop_scale(n)))
+    im = place(im, text_img('HISAAB KITAAB', 'montb', 26, (128, 92, 64)), 640, 120, min(1, pop_scale(n)))
     im = place(im, card(((str(num), 'anton', 100, GOLD),), bg=(80, 34, 51)), 640, 280, pop_scale(n - 2), -4 + 4 * t.ease(n / 20))
     x = 640 + 900 * (1 - t.ease((n - 6) / 8)) if n < 14 else 640
     if n >= 6: im = place(im, card(((title.upper(), 'anton', 62, (255, 255, 255)),), bg=(140, 36, 51)), x, 455, 1.0, -2)
-    im = place(im, text_img(f'CHAPTER {num}', 'montb', 24, (110, 106, 150)), 640, 550, pop_scale(n - 10))
+    im = place(im, text_img(f'CHAPTER {num}', 'montb', 24, (128, 92, 64)), 640, 550, pop_scale(n - 10))
     L_ = fs(TL['CARD_LEN'])
     if n > L_ - 6: im = cam(im, 640, 360, 1 + .5 * ((n - (L_ - 6)) / 6) ** 2)
     return im
@@ -338,16 +329,16 @@ add(S[2] - .1, lambda f0, f: phone(f0, f, 'nosms', zoom=(1.1, 1.2)))
 def s3(f0, f):
     n = f - f0; im = clouds_bg().copy()
     sec = max(0, 5 - int((f - f0) / 14) % 6)
-    im = place(im, card((("SIRF", 'montb', 30, (110, 106, 150)), ("5 DIN", 'anton', 120, RED)), bg=(255, 255, 255)), 640, 300, pop_scale(n), -3)
+    im = place(im, card((("SIRF", 'montb', 30, (128, 92, 64)), ("5 DIN", 'anton', 120, RED)), bg=(255, 255, 255)), 640, 300, pop_scale(n), -3)
     for k in range(5):
         p = ((n - k * 6) % 40) / 40; im = place(im, note(110), 300 + k * 170 + 60 * p, 560 - 420 * p, .9, 30 * p * (1 if k % 2 else -1), op=max(0, 1 - p)) if n > k * 6 else im
     return cam(im, 640, 360, 1 + .05 * t.ease(n / 60))
 add(S[3] - .1, s3)
 talk(4, 'living', 'P_point', ['C', 'M'])
 def s5(f0, f):
-    n = f - f0; im = bg('living', 640, 360, 1.0); im = tint(im, (120, 110, 160), .18)
+    n = f - f0; im = bg('living', 640, 360, 1.0); im = tint(im, (150, 110, 70), .15)
     im = over(im, CH('R_sheepish', f, f0, None, dx=260, dy=0, s=1.0))
-    im = place(im, card((("PICHHLE EPISODE MEIN...", 'montb', 24, (110, 106, 150)), ("'Maine toh bas", 'pfi', 40, INK), ("ek link khola tha...'", 'pfi', 40, INK)), bg=(255, 255, 255)), 380, 250, pop_scale(n - 3), -3)
+    im = place(im, card((("PICHHLE EPISODE MEIN...", 'montb', 24, (128, 92, 64)), ("'Maine toh bas", 'pfi', 40, INK), ("ek link khola tha...'", 'pfi', 40, INK)), bg=(255, 255, 255)), 380, 250, pop_scale(n - 3), -3)
     return cam(im, 640, 360, 1.0 + .05 * t.ease(n / 80))
 add(S[5] - .1, s5)
 add(TT, title_card)
@@ -355,7 +346,7 @@ for k in CT: add(CT[k], chapter)
 # ===== CH1 =====
 def s6(f0, f):
     n = f - f0; im = bg('house', 640 + n * .4, 360, 1.05)
-    return pop(im, f, f0 + 8, card((("2 JAN 2027", 'anton', 60, INK), ("naye saal ka doosra din", 'montb', 24, (110, 106, 150))), bg=(255, 255, 255)), 940, 170, 3)
+    return pop(im, f, f0 + 8, card((("2 JAN 2027", 'anton', 60, INK), ("naye saal ka doosra din", 'montb', 24, (128, 92, 64))), bg=(255, 255, 255)), 940, 170, 3)
 add(S[6] - .1, s6)
 add(S[6] + Dd[6] * .62, lambda f0, f: framing('W', f, f0, 'living', 'R_read', None, others=(('P_remote', -300),), side=300))
 talk(7, 'living', 'P_point', ['W', 'C'], others=(('R_read', 300),), side=-300)
@@ -364,7 +355,7 @@ talk(9, 'living', 'M_smirk', ['C', 'M'], extra=lambda im, f, f0, k: im)
 def s10(f0, f):
     n = f - f0
     def ex(im, n):
-        if (n // 3) % 2 == 0 and n < 18: im = place(im, text_img('BZZZ', 'anton', 46, (125, 121, 163)), 860, 180, 1.0, 8)
+        if (n // 3) % 2 == 0 and n < 18: im = place(im, text_img('BZZZ', 'anton', 46, (150, 108, 72)), 860, 180, 1.0, 8)
         return im
     return phone(f0, f, 'scam_msg', extra=ex, zoom=(1.0, 1.05))
 add(S[10] - .1, lambda f0, f: framing('C', f, f0, 'living', 'R_read', None))
@@ -424,7 +415,7 @@ def s24(f0, f):
     tt = f / FPS; st = 0 if tt < S[24] + .5 else 1 if tt < S[24] + 1.9 else 2
     im = phone(f0, f, 'debit', st, zoom=(1.1, 1.22))
     k = fs(S[24] + Dd[24] * .62)
-    return stamp_in(im, f, k, 'SMS: CHUP', 640, 600, -5, (125, 121, 163), 54)
+    return stamp_in(im, f, k, 'SMS: CHUP', 640, 600, -5, (150, 108, 72), 54)
 add(S[24] - .1, s24)
 talk(25, 'living', 'R_chai', ['M', 'C'])
 add(S[26] - .1, lambda f0, f: cam(over(BGI('wall'), CH('cu_M_glare', f, f0, 26)), 640, 380, 1.05 + .06 * t.ease((f - f0) / 30)))
@@ -434,7 +425,7 @@ def s27(f0, f):
     img = Image.new('RGBA', (130, 220), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     d.rounded_rectangle([6, 6, 124, 214], 18, fill=(40, 38, 52, 255), outline=(0, 0, 0, 255), width=6); d.rounded_rectangle([18, 20, 112, 200], 10, fill=(70, 66, 96, 255))
     im = place(im, to_arr(img), 700, 470, 1.0, 70)
-    if (n // 6) % 2 == 0: im = place(im, text_img('...', 'anton', 60, (125, 121, 163)), 820, 380, 1.0)
+    if (n // 6) % 2 == 0: im = place(im, text_img('...', 'anton', 60, (150, 108, 72)), 820, 380, 1.0)
     return cam(im, 700, 500, 1.0 + .2 * t.ease(n / 50))
 add(S[27] - .1, s27)
 add(S[28] - .1, lambda f0, f: phone(f0, f, 'sms19', zoom=(1.3, 1.45), shake_at=f0 + 2, extra=lambda im, n: tint(im, (255, 60, 60), .12) if (n // 4) % 2 == 0 else im))
@@ -454,7 +445,7 @@ add(S[31] - .1, s31)
 # ===== CH2 =====
 def ledger_sum(f0, f):
     n = f - f0; tt = f / FPS
-    img = Image.new('RGBA', (W, H), (240, 239, 246, 255)); d = ImageDraw.Draw(img)
+    img = Image.new('RGBA', (W, H), (255, 244, 222, 255)); d = ImageDraw.Draw(img)
     d.rounded_rectangle([250, 80, 1030, 640], 18, fill=(255, 255, 255, 255), outline=(125, 121, 163, 255), width=6)
     rows = [('₹500', .2), ('₹500', .9), ('₹19,000', 1.6)]
     for k, (a, tk) in enumerate(rows):
@@ -475,17 +466,17 @@ talk(34, 'living', 'M_smirk', ['C', 'M', 'W'], extra=ex34)
 talk(35, 'living', 'R_sheepish', ['M'])
 def rule_sms(f0, f):
     n = f - f0; tt = f / FPS; im = clouds_bg().copy()
-    im = place(im, card((("RBI KA NAYA NIYAM · 1 JAN 2027", 'montb', 26, (110, 106, 150)), ("₹500 TAK KE TRANSACTION", 'anton', 52, INK), ("SMS ZAROORI NAHI", 'anton', 76, RED)), bg=(255, 255, 255)), 640, 310, pop_scale(n), -2)
-    im = place(im, text_img('Source: The Hindu, Mint (1 Jan 2027)', 'montb', 18, (110, 106, 150)), 1080, 600, 1.0)
+    im = place(im, card((("RBI KA NAYA NIYAM · 1 JAN 2027", 'montb', 26, (128, 92, 64)), ("₹500 TAK KE TRANSACTION", 'anton', 52, INK), ("SMS ZAROORI NAHI", 'anton', 76, RED)), bg=(255, 255, 255)), 640, 310, pop_scale(n), -2)
+    im = place(im, text_img('Source: The Hindu, Mint (1 Jan 2027)', 'montb', 18, (128, 92, 64)), 1080, 600, 1.0)
     return cam(im, 640, 360, 1 + .04 * t.ease(n / 80))
 add(S[36] - .1, rule_sms)
 def banks(f0, f):
     n = f - f0; tt = f / FPS; im = clouds_bg().copy()
-    im = place(im, card((("HDFC BANK", 'anton', 46, INK), ("1 Jan se", 'montb', 28, (110, 106, 150))), bg=(255, 255, 255)), 380, 230, pop_scale(n), -3)
-    im = pop(im, f, f0 + fs(1.4), card((("ICICI BANK", 'anton', 46, INK), ("7 Jan se", 'montb', 28, (110, 106, 150))), bg=(255, 255, 255)), 900, 230, 3)
+    im = place(im, card((("HDFC BANK", 'anton', 46, INK), ("1 Jan se", 'montb', 28, (128, 92, 64))), bg=(255, 255, 255)), 380, 230, pop_scale(n), -3)
+    im = pop(im, f, f0 + fs(1.4), card((("ICICI BANK", 'anton', 46, INK), ("7 Jan se", 'montb', 28, (128, 92, 64))), bg=(255, 255, 255)), 900, 230, 3)
     im = pop(im, f, f0 + fs(Dd[37] * .45), card((("EMAIL ALERT: JAARI", 'anton', 54, (255, 255, 255)),), bg=GREEN), 640, 440, -1)
     im = pop(im, f, f0 + fs(Dd[37] * .75), card((("bas email bank mein registered ho", 'montb', 28, INK),), bg=(255, 246, 214)), 640, 560, 1)
-    im = place(im, text_img('₹500 tak ke SMS alert band · Source: Mint', 'montb', 18, (110, 106, 150)), 1020, 80, 1.0)
+    im = place(im, text_img('₹500 tak ke SMS alert band · Source: Mint', 'montb', 18, (128, 92, 64)), 1020, 80, 1.0)
     return cam(im, 640, 360, 1 + .03 * t.ease(n / 80))
 add(S[37] - .1, banks)
 talk(38, 'living', 'R_sheepish', ['M'])
@@ -509,10 +500,10 @@ talk(44, 'living', 'P_pray', ['C'], extra=lambda im, f, f0, k: sparkles(im, f - 
 def stats(f0, f):
     n = f - f0; tt = f / FPS; im = clouds_bg().copy()
     p = t.ease((tt - S[45] - .3) / 2.6); v = int(1945000 * p)
-    im = place(im, card((("UPI FRAUD · APR–NOV 2026", 'montb', 26, (110, 106, 150)), (f"{v//100000}.{(v%100000)//1000:02d} LAKH CASES" if p < 1 else "19.45 LAKH CASES", 'anton', 70, INK)), bg=(255, 255, 255)), 640, 230, pop_scale(n), -2)
+    im = place(im, card((("UPI FRAUD · APR–NOV 2026", 'montb', 26, (128, 92, 64)), (f"{v//100000}.{(v%100000)//1000:02d} LAKH CASES" if p < 1 else "19.45 LAKH CASES", 'anton', 70, INK)), bg=(255, 255, 255)), 640, 230, pop_scale(n), -2)
     k = fs(S[45] + Dd[45] * .72)
     im = pop(im, f, k, card((("NUKSAAN", 'montb', 24, (255, 255, 255)), ("₹1,701 CRORE", 'anton', 80, (255, 255, 255))), bg=RED), 640, 470, 2)
-    im = place(im, text_img('Source: Vitt Mantralaya, Lok Sabha (Indian Express, 21 Dec 2026)', 'montb', 17, (110, 106, 150)), 900, 40, 1.0)
+    im = place(im, text_img('Source: Vitt Mantralaya, Lok Sabha (Indian Express, 21 Dec 2026)', 'montb', 17, (128, 92, 64)), 900, 40, 1.0)
     for j in range(8):
         y = (n * 6 + j * 90) % 760 - 40; im = place(im, note(70), 90 + (j % 2) * 1100, y, .8, (j * 40) % 360, op=.5)
     return cam(im, 640, 360, 1 + .03 * t.ease(n / 100))
@@ -524,15 +515,15 @@ def s47(f0, f):
 add(S[47] - .1, s47)
 def s48(f0, f):
     n = f - f0; im = clouds_bg().copy()
-    im = place(im, card((("NAYA NIYAM", 'anton', 70, INK), ("5 saal ke bachche ki tarah", 'pfi', 40, (125, 121, 163))), bg=(255, 255, 255)), 640, 300, pop_scale(n - 2), -2)
-    im = place(im, text_img('Data: Vitt Mantralaya, Lok Sabha', 'montb', 20, (110, 106, 150)), 640, 520, pop_scale(n))
+    im = place(im, card((("NAYA NIYAM", 'anton', 70, INK), ("5 saal ke bachche ki tarah", 'pfi', 40, (150, 108, 72))), bg=(255, 255, 255)), 640, 300, pop_scale(n - 2), -2)
+    im = place(im, text_img('Data: Vitt Mantralaya, Lok Sabha', 'montb', 20, (128, 92, 64)), 640, 520, pop_scale(n))
     return cam(im, 640, 360, 1 + .04 * t.ease(n / 60))
 add(S[48] - .1, s48)
 def rule85(f0, f):
     n = f - f0; tt = f / FPS; im = clouds_bg().copy()
-    im = place(im, card((("NUKSAAN KA", 'montb', 28, (110, 106, 150)), ("85%", 'anton', 110, GREEN)), bg=(255, 255, 255)), 360, 280, pop_scale(n - fs(Dd[49] * .45)), -3) if tt > S[49] + Dd[49] * .45 else im
-    im = pop(im, f, fs(S[49] + Dd[49] * .58), text_img('YA', 'anton', 70, (125, 121, 163)), 640, 290)
-    im = pop(im, f, fs(S[49] + Dd[49] * .62), card((("MAX", 'montb', 28, (110, 106, 150)), ("₹25,000", 'anton', 96, GREEN)), bg=(255, 255, 255)), 930, 280, 3)
+    im = place(im, card((("NUKSAAN KA", 'montb', 28, (128, 92, 64)), ("85%", 'anton', 110, GREEN)), bg=(255, 255, 255)), 360, 280, pop_scale(n - fs(Dd[49] * .45)), -3) if tt > S[49] + Dd[49] * .45 else im
+    im = pop(im, f, fs(S[49] + Dd[49] * .58), text_img('YA', 'anton', 70, (150, 108, 72)), 640, 290)
+    im = pop(im, f, fs(S[49] + Dd[49] * .62), card((("MAX", 'montb', 28, (128, 92, 64)), ("₹25,000", 'anton', 96, GREEN)), bg=(255, 255, 255)), 930, 280, 3)
     im = pop(im, f, fs(S[49] + Dd[49] * .8), card((("JO BHI KAM HO", 'anton', 60, (255, 255, 255)),), bg=(80, 34, 51)), 640, 500, -1)
     if tt < S[49] + Dd[49] * .45:
         im = over(im, CH('R_teach', f, f0, 49, dx=0, dy=60, s=.9))
@@ -541,7 +532,7 @@ add(S[49] - .1, rule85)
 talk(50, 'living', 'P_point', ['C', 'M'])
 def bars(f0, f, loss, got, cap=False, out=False, line=51):
     n = f - f0; tt = f / FPS
-    img = Image.new('RGBA', (W, H), (240, 239, 246, 255)); d = ImageDraw.Draw(img); B = 540; sc = 6.6 / 1000
+    img = Image.new('RGBA', (W, H), (255, 244, 222, 255)); d = ImageDraw.Draw(img); B = 540; sc = 6.6 / 1000
     def ct(x, y, s_, fnt, col):
         b = d.textbbox((0, 0), s_, font=fnt); d.text((x - (b[2] - b[0]) / 2 - b[0], y - b[1]), s_, font=fnt, fill=col)
     d.line([(160, B), (1120, B)], fill=(125, 121, 163, 255), width=6)
@@ -550,11 +541,11 @@ def bars(f0, f, loss, got, cap=False, out=False, line=51):
     if cap:
         y25 = B - 25000 * sc
         for x in range(560, 1040, 34): d.line([(x, y25), (x + 20, y25)], fill=(200, 40, 50, 255), width=6)
-        d.text((880, y25 - 44), 'LIMIT ₹25,000', font=font('montb', 24), fill=(200, 40, 50, 255))
+        d.text((478, y25 - 40), 'LIMIT ₹25,000', font=font('montb', 24), fill=(200, 40, 50, 255))
     if out:
         y50 = B - 50000 * sc
         for x in range(200, 1040, 34): d.line([(x, y50), (x + 20, y50)], fill=(125, 121, 163, 255), width=6)
-        d.text((760, y50 - 40), 'SCHEME LIMIT ₹50,000', font=font('montb', 24), fill=(110, 106, 150, 255))
+        d.text((760, y50 - 40), 'SCHEME LIMIT ₹50,000', font=font('montb', 24), fill=(128, 92, 64, 255))
     p2 = t.ease((tt - S[line] - Dd[line] * .45) / .8)
     if got and p2 > 0:
         raw = int(loss * .85); hg = (got if not cap else raw) * sc * p2
@@ -563,7 +554,7 @@ def bars(f0, f, loss, got, cap=False, out=False, line=51):
         ct(820, B + 14, 'WAPAS (85%)', font('montb', 24), (40, 40, 60, 255))
         lab = f'₹{got:,}' if (not cap or tt > S[line] + Dd[line] * .7) else f'₹{raw:,}'
         ct(820, B - hg - 60, lab, font('anton', 44), (40, 130, 80, 255))
-    d.rounded_rectangle([1050, 24, 1250, 66], 10, fill=(110, 106, 150, 255)); ct(1150, 30, 'EXAMPLE', font('montb', 24), (255, 255, 255, 255))
+    d.rounded_rectangle([1050, 24, 1250, 66], 10, fill=(128, 92, 64, 255)); ct(1150, 30, 'EXAMPLE', font('montb', 24), (255, 255, 255, 255))
     im = to_arr(img)
     if out and tt > S[line] + .8: im = stamp_in(im, f, fs(S[line] + .8), 'SCHEME LAAGU NAHI', 800, 300, -6)
     return cam(im, 640, 360, 1 + .03 * t.ease(n / 80))
@@ -578,7 +569,7 @@ def s55(f0, f):    # Papa confused -> meme 2: floating maths + calculator falls 
         j = n - k * 3
         if j > 0:
             a = k * .63 + n * .05; x = 640 + 380 * math.cos(a) + 30 * math.sin(n * .1 + k); y = 300 + 200 * math.sin(a * 1.3)
-            im = place(im, text_img(s_, 'anton', 50, (125, 121, 163) if k % 2 else (80, 34, 51)), x, y, pop_scale(j), 15 * math.sin(n * .08 + k))
+            im = place(im, text_img(s_, 'anton', 50, (150, 108, 72) if k % 2 else (80, 34, 51)), x, y, pop_scale(j), 15 * math.sin(n * .08 + k))
     kf = fs(E(55) + .3)
     if f >= kf:
         p = min(1, (f - kf) / 8); y = -100 + 300 * p * p
@@ -594,7 +585,7 @@ add(S[55] - .1, s55)
 CHK = [("1", "Fraud 1 Jan 2027 ya baad"), ("2", "5 din: Bank + 1930 / cybercrime.gov.in"), ("3", "Zindagi mein sirf 1 baar")]
 def checklist(f0, f, upto, hl=None):
     n = f - f0
-    img = Image.new('RGBA', (W, H), (240, 239, 246, 255)); d = ImageDraw.Draw(img)
+    img = Image.new('RGBA', (W, H), (255, 244, 222, 255)); d = ImageDraw.Draw(img)
     d.rounded_rectangle([130, 60, 1150, 660], 20, fill=(255, 255, 255, 255), outline=(125, 121, 163, 255), width=6)
     d.text((170, 80), 'SHARTEIN', font=font('anton', 64), fill=(80, 34, 51, 255))
     im = to_arr(img)
@@ -629,7 +620,7 @@ def s66(f0, f):
 add(S[66] - .1, s66)
 talk(67, 'living', 'P_pray', ['M', 'C'])
 def ex68(im, f, f0, k):
-    return pop(im, f, fs(S[68] + Dd[68] * .35), card((("EMAIL + MOBILE", 'anton', 46, INK), ("bank mein update", 'montb', 26, (110, 106, 150))), bg=(255, 255, 255)), 1000, 200, 4) if k != 'C' else im
+    return pop(im, f, fs(S[68] + Dd[68] * .35), card((("EMAIL + MOBILE", 'anton', 46, INK), ("bank mein update", 'montb', 26, (128, 92, 64))), bg=(255, 255, 255)), 1000, 200, 4) if k != 'C' else im
 talk(68, 'kitchen', 'M_advise', ['M', 'C', 'M'], extra=ex68)
 # ===== CH4 =====
 def s69(f0, f):
@@ -641,7 +632,7 @@ def s69(f0, f):
     return cam(im, 640, 360, 1.0 + .04 * t.ease(n / 60))
 add(S[69] - .1, s69)
 def step(n_, txt):
-    return card(((f"STEP {n_}", 'montb', 28, (110, 106, 150)), (txt, 'anton', 52, INK)), bg=(255, 255, 255))
+    return card(((f"STEP {n_}", 'montb', 28, (128, 92, 64)), (txt, 'anton', 52, INK)), bg=(255, 255, 255))
 STEP = lru_cache(maxsize=8)(step)
 talk(70, 'dining', 'R_three', ['M', 'C'], extra=lambda im, f, f0, k: place(im, STEP(1, 'CARD + UPI BLOCK'), 330, 170, pop_scale(f - f0 - 4), -3) if k == 'M' else im)
 add(S[71] - .1, lambda f0, f: phone(f0, f, 'dial', zoom=(1.1, 1.22), extra=lambda im, n: place(im, STEP(2, 'CALL 1930'), 980, 180, pop_scale(n - 3), 3)))
@@ -665,12 +656,12 @@ def cal45(f0, f):
     for k in range(6):
         p = ((n - k * 5) % 30) / 30
         if n >= k * 5: im = place(im, card(((f"DIN {1 + (n // 5 + k) * 7 % 45}", 'anton', 44, INK),), bg=(255, 255, 255)), 640 + 500 * p, 330 - 200 * p, 1.0 - .4 * p, 40 * p, op=1 - p)
-    im = place(im, card((("BANK KI JAANCH", 'montb', 28, (110, 106, 150)), ("~45 DIN TAK", 'anton', 80, INK)), bg=(255, 236, 160)), 640, 330, pop_scale(n - 6), -3)
+    im = place(im, card((("BANK KI JAANCH", 'montb', 28, (128, 92, 64)), ("~45 DIN TAK", 'anton', 80, INK)), bg=(255, 236, 160)), 640, 330, pop_scale(n - 6), -3)
     return cam(im, 640, 360, 1 + .03 * t.ease(n / 60))
 add(S[77] - .1, cal45)
 def baad(f0, f):
     n = f - f0; im = clouds_bg().copy()
-    return place(im, card((("KUCH HAFTE BAAD...", 'anton', 70, (255, 255, 255)),), bg=(110, 106, 150)), 640, 340, pop_scale(n - 2), -3)
+    return place(im, card((("KUCH HAFTE BAAD...", 'anton', 70, (255, 255, 255)),), bg=(128, 92, 64)), 640, 340, pop_scale(n - 2), -3)
 add(S[78] - .35, baad)
 add(S[79] - .1, lambda f0, f: framing('L', f, f0, None, 'R_joy', 79))
 add(S[79] + Dd[79] * .5, lambda f0, f: phone(f0, f, 'credit', zoom=(1.15, 1.3), extra=lambda im, n: sparkles(im, n, [(420, 200), (860, 180), (880, 520), (400, 520)])))
@@ -691,8 +682,8 @@ def meme3(f0, f):   # tiny violin
     im = place(im, to_arr(img), vx, 420, .8, -20)
     im = t.stroke(im, [(780, 330 + 30 * math.sin(n * .6)), (980, 460 - 30 * math.sin(n * .6))], 5, '#3C2A1E')
     for k in range(3):
-        p = ((n + k * 8) % 24) / 24; im = place(im, text_img('♪' if False else '~', 'anton', 50, (110, 106, 150)), 900 + 80 * p, 330 - 160 * p, 1.0, op=1 - p)
-    im = place(im, card((("₹3,000 KA GHAM", 'anton', 40, (255, 255, 255)),), bg=(110, 106, 150)), 380, 120, pop_scale(n - 4), -3)
+        p = ((n + k * 8) % 24) / 24; im = place(im, text_img('♪' if False else '~', 'anton', 50, (128, 92, 64)), 900 + 80 * p, 330 - 160 * p, 1.0, op=1 - p)
+    im = place(im, card((("₹3,000 KA GHAM", 'anton', 40, (255, 255, 255)),), bg=(128, 92, 64)), 380, 120, pop_scale(n - 4), -3)
     return im
 add(E(81) + .2, meme3)
 add(E(81) + 1.4, lambda f0, f: cam(over(BGI('wall'), CH('cu_R_deadpan', f, f0, None)), 640, 390, 1.05))
@@ -719,7 +710,7 @@ def ledger(f0, f):
 add(S[84] - .15, ledger)
 def cta(f0, f):
     n = f - f0; im = framing('M', f, f0, 'living', 'R_teach', 88, side=200)
-    return pop(im, f, fs(S[88] + Dd[88] * .55), card((("COMMENT KARO:", 'montb', 26, (110, 106, 150)), ("1930", 'anton', 90, RED)), bg=(255, 255, 255)), 380, 280, -3)
+    return pop(im, f, fs(S[88] + Dd[88] * .55), card((("COMMENT KARO:", 'montb', 26, (128, 92, 64)), ("1930", 'anton', 90, RED)), bg=(255, 255, 255)), 380, 280, -3)
 add(S[88] - .1, cta)
 def sub(f0, f):
     n = f - f0; im = framing('M', f, f0, 'living', 'M_chappal', 89, side=-180)
